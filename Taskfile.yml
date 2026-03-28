@@ -1,0 +1,60 @@
+version: '3'
+
+vars:
+  CLANG_FORMAT: /home/anton/.ufbt/toolchain/x86_64-linux/bin/clang-format
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+    silent: true
+
+  setup:
+    desc: Install ufbt and configure it for Momentum firmware SDK
+    cmds:
+      - python3 -m pip install --upgrade ufbt
+      - ufbt update --index-url https://up.momentum-fw.dev/firmware/directory.json
+
+  setup-test:
+    desc: Install Python dependencies for the laptop BLE test
+    cmds:
+      - sudo apt-get install -y python3-gi python3-dbus python3-pip
+
+  build:
+    desc: Build the Flipper FAP
+    dir: flipper_app
+    sources:
+      - "*.c"
+      - "*.h"
+      - application.fam
+    generates:
+      - .ufbt/build/shelly_remote.fap
+    cmds:
+      - ufbt
+      # Copy compile_commands.json to workspace root so clangd picks it up automatically
+      - cp .vscode/compile_commands.json ../compile_commands.json
+
+  deploy:
+    desc: Build and deploy to Flipper via USB (Flipper must be connected and unlocked)
+    dir: flipper_app
+    cmds:
+      - ufbt launch
+
+  test:
+    desc: "Broadcast BTHome test packet from laptop. Duration in seconds: task test -- 60"
+    vars:
+      DURATION: '{{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}30{{end}}'
+    cmds:
+      - sudo python3 test_broadcast.py {{.DURATION}}
+
+  format:
+    desc: Format C source files with clang-format
+    cmds:
+      - "{{.CLANG_FORMAT}} -i flipper_app/shelly_remote.c"
+
+  clean:
+    desc: Remove build artifacts
+    dir: flipper_app
+    cmds:
+      - ufbt clean

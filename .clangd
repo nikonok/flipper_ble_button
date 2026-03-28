@@ -1,0 +1,6 @@
+CompileFlags:
+  Remove:
+    - -mword-relocations
+    - -mlong-calls
+    - -fsingle-precision-constant
+    - -Wa,-gdwarf-sections

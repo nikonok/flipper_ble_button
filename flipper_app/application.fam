@@ -1,0 +1,12 @@
+App(
+    appid="shelly_remote",
+    name="Shelly Remote",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="shelly_remote_app",
+    requires=["bt"],
+    fap_category="BLE",
+    fap_icon="icon.png",
+    fap_version=(1, 0),
+    fap_description="BLE button that triggers Home Assistant via Shelly BLU bridge",
+    fap_author="flipper-ble-remote",
+)
